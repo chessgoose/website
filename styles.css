@@ -7,7 +7,7 @@ body {
     background: #fff;
     font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
     font-size: 16px;
-    line-height: 1.4;
+    line-height: 1.5;
 }
 a {
     color: var(--link);
@@ -18,7 +18,7 @@ a {
 }
 a:hover { color: #0000aa; }
 .overall-container {
-    width: min(67%, 760px);
+    width: min(67%, 600px);
     margin: 0 auto;
 }
 #navbar {
@@ -35,17 +35,16 @@ a:hover { color: #0000aa; }
 .social-links a:hover { color: var(--link); transform: translateY(-1px); }
 .social-links svg { width: 18px; height: 18px; fill: currentColor; }
 .intro { margin: 20px 0 46px; }
-.intro p { margin: 0 0 12px; font-size: 1rem; line-height: 1.42; letter-spacing: 0; }
+.intro p { margin: 0 0 12px; font-size: 1rem; line-height: 1.5; letter-spacing: 0; text-wrap: pretty; }
 .keep-together { white-space: nowrap; }
 .intro p:last-child { margin-bottom: 0; }
-.paper-page h4 { padding-bottom: 8px; border-bottom: 1px solid var(--ink); }
+.paper-page h4 { padding-bottom: 0; }
 .publication-list { list-style: none; margin: 0; padding: 0; }
 .publication {
     display: grid;
-    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-columns: 72px minmax(0, 1fr);
     gap: 18px;
-    padding: 13px 0 14px;
-    border-bottom: 1px solid var(--rule);
+    padding: 8px 0;
 }
 .publication time { color: var(--muted); font-size: 0.85rem; line-height: 1.55; font-variant-numeric: tabular-nums; }
 .publication h3 { margin: 0 0 3px; font-size: 1rem; font-weight: 500; line-height: 1.3; }
@@ -54,10 +53,16 @@ a:hover { color: #0000aa; }
 .publication-authors { margin: 0; color: var(--muted); font-size: 0.85rem; line-height: 1.35; }
 .publication-authors strong { color: var(--ink); font-weight: 500; }
 .publication-separator { margin: 0 3px; color: var(--ink); }
+.publication-list { margin-top: 4px; }
+.publication time { line-height: 1.75; }
+.publication-summary { margin: 0; line-height: 1.5; text-wrap: pretty; }
+.publication-summary a { color: var(--ink); text-decoration-color: var(--rule); }
+.publication-summary a:hover { color: var(--link); text-decoration-color: currentColor; }
+.publication-venue { color: var(--muted); font-size: 0.85rem; }
 .publication-links { display: flex; gap: 10px; margin: 5px 0 0; font-size: 0.85rem; }
 @media (max-width: 600px) {
     body { padding: 28px 18px 32px; font-size: 15px; }
     .overall-container { width: 100%; }
     .intro { margin: 22px 0 32px; }
-    .publication { grid-template-columns: 42px minmax(0, 1fr); gap: 8px; }
+    .publication { grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
 }
