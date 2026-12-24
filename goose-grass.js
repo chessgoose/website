@@ -7,7 +7,7 @@ const HEAD = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAKgCAAAAACjdP5F
   const load = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; });
   const [body, leg, foot, sheet] = await Promise.all([...['body', 'leg', 'foot'].map(n => load(`images/goose-${n}.png`)), load(HEAD)]);
   // Units are pixels of the original engraving (the images are half size); the goose faces left.
-  const S = 0.155, CX = 600, GROUND = 1150, NECK = 376, BEND = 330;
+  const S = 0.155, CX = 600, GROUND = 1150, NECK = 376, BEND = 330, SPOT = 0.59; // SPOT: where the goose stands, 0 left to 1 right
   let W, H, D, last = 0, running = false, idle;
   // Springs: yaw 0 looks left, PI looks right. The neck trails the head slightly.
   const yaw = { x: 0, v: 0, to: 0 }, neck = { x: 0, v: 0, to: 0 }, nod = { x: 0, v: 0, to: 0 }, reach = { x: 0, v: 0, to: 0 }; // reach: neck stretched (+) or tucked (-)
@@ -80,17 +80,17 @@ const HEAD = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAKgCAAAAACjdP5F
     for (const q of [675, 540]) { x.drawImage(foot, q - 158, 1070, 210, 110); x.drawImage(leg, q - 48, 850, 90, 250); }
     x.drawImage(body, 0, BEND / 2, body.width, body.height - BEND / 2, 0, BEND, body.width * 2, body.height * 2 - BEND);
     x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(grass(46, 23, 6, 15, 3), 0, 0);
-    HX = Math.round(W / 2 + (NECK - CX) * S - HW / 2); top.width = Math.round(HW * D); top.height = Math.round(HH * D);
+    HX = Math.round(W * SPOT + (NECK - CX) * S - HW / 2); top.width = Math.round(HW * D); top.height = Math.round(HH * D);
     ink = new Float32Array(top.width * top.height); cover = new Float32Array(ink.length); out = c.createImageData(top.width, top.height);
     top.style.cssText = `position:absolute;left:${HX}px;top:0;width:${HW}px;height:${HH}px`;
   }
   const HW = 170, HH = 88; let HX = 0, ink, cover, out;
-  function place(x) { x.setTransform(D, 0, 0, D, 0, 0); x.imageSmoothingQuality = 'high'; x.translate(W / 2, H - 14); x.scale(S, S); x.translate(-CX, -GROUND); }
+  function place(x) { x.setTransform(D, 0, 0, D, 0, 0); x.imageSmoothingQuality = 'high'; x.translate(W * SPOT, H - 14); x.scale(S, S); x.translate(-CX, -GROUND); }
   function draw() {
     // Lay the turned rows along a curving neck, so nodding bends it instead of hinging it.
     // Every point is averaged straight into the screen pixels it covers.
     turnHead(); ink.fill(0); cover.fill(0);
-    const w = top.width, h = top.height, u = S * D, x0 = (W / 2 - HX) * D - CX * u, y0 = (H - 14) * D - GROUND * u, full = 1.12 * 2 * u * u;
+    const w = top.width, h = top.height, u = S * D, x0 = (W * SPOT - HX) * D - CX * u, y0 = (H - 14) * D - GROUND * u, full = 1.12 * 2 * u * u;
     let px = NECK, py = BEND + (ROWS - JOIN) * 2;
     for (let y = ROWS - 1; y >= 0; y--) {
       const a = -nod.x * roll[y] * ease(clamp((JOIN - y) / 88, 0, 1)), sa = Math.sin(a), ca = Math.cos(a);
@@ -108,7 +108,7 @@ const HEAD = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOIAAAKgCAAAAACjdP5F
     c.putImageData(out, 0, 0);
   }
   function look(x, y) {
-    const r = cv.getBoundingClientRect(), nx = r.left + W / 2 + (NECK - CX) * S, ny = r.bottom - 14 + (80 - GROUND) * S;
+    const r = cv.getBoundingClientRect(), nx = r.left + W * SPOT + (NECK - CX) * S, ny = r.bottom - 14 + (80 - GROUND) * S;
     yaw.to = neck.to = Math.PI / 2 + Math.atan((x - nx) / 70) * 1.12; yaw.to = neck.to = clamp(yaw.to, 0, Math.PI);
     nod.to = clamp(Math.atan2(y - ny, Math.abs(x - nx) + 90) * 0.5, -0.22, 0.4);
     reach.to = clamp((ny - y) / 170, -1, 1) * (y < ny ? 0.75 : 0.5);
